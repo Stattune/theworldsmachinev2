@@ -1,0 +1,9 @@
+{
+  "name": "clap-sebastians-cheeks-clicker",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve .",
+    "start": "npx serve ."
+  }
+}

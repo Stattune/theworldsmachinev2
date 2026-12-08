@@ -1,0 +1,7 @@
+{
+  "name": "clap-sebastians-cheeks-clicker",
+  "description": "A lightweight browser clicker game.",
+  "version": "1.0.0",
+  "type": "static",
+  "entry": "index.html"
+}

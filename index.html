@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clap Sebastian’s Cheeks Clicker</title>
+<style>
+:root{--bg:#fff3e0;--fg:#3b2418;--card:#fff;--accent:#ff5a5f;--dim:#0001;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1412;--fg:#ffe8d6;--card:#2c1d19;--accent:#ff7a7f;--dim:#fff1}}
+:root[data-theme="dark"]{--bg:#1d1412;--fg:#ffe8d6;--card:#2c1d19;--accent:#ff7a7f;--dim:#fff1}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Trebuchet MS",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.wrap{display:flex;flex-wrap:wrap;max-width:900px;margin:0 auto;padding:10px;gap:14px}
+.left{flex:1 1 320px;text-align:center}
+.right{flex:1 1 300px}
+h1{font-size:1.5rem;margin:6px 0;background:linear-gradient(90deg,var(--accent),#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent}
+#total{font-size:2rem;font-weight:900;color:var(--accent)}
+#cps{opacity:.75;margin-bottom:6px}
+#stage{position:relative;width:min(80vw,340px);aspect-ratio:1/1;margin:8px auto;cursor:pointer;transition:transform .06s}
+#stage:active{transform:scale(.94)}
+#face,#photo{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+#photo{object-fit:cover;display:block;border:6px solid var(--card)}
+.hand{position:absolute;font-size:3rem;pointer-events:none;z-index:5;animation:slap .35s ease-out forwards}
+@keyframes slap{0%{transform:translate(-50%,-50%) scale(.4) rotate(-40deg);opacity:0}30%{transform:translate(-50%,-50%) scale(1.3) rotate(10deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.pop{position:absolute;pointer-events:none;font-weight:900;font-size:1.3rem;color:var(--accent);z-index:6;animation:rise .9s ease-out forwards}
+@keyframes rise{to{transform:translateY(-80px);opacity:0}}
+#shop button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:var(--card);color:var(--fg);border:2px solid transparent;border-radius:12px;padding:10px 12px;margin:0 0 8px;font:inherit;cursor:pointer;box-shadow:0 2px 6px #0002}
+#shop button:disabled{opacity:.45;cursor:default}
+#shop button:not(:disabled){border-color:var(--accent)}
+.n{font-weight:900}.c{font-size:.85rem;opacity:.8}.q{font-size:1.5rem;font-weight:900;opacity:.5}
+h2{font-size:1rem;margin:12px 0 6px}
+.hand2{position:absolute;font-size:3.2rem;pointer-events:none;z-index:5;opacity:0}
+.ring{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border:4px solid var(--accent);border-radius:50%;pointer-events:none;z-index:4}
+#bigclap{display:block;width:min(86vw,340px);margin:10px auto;background:var(--accent);color:#fff;border:0;border-radius:44px;padding:20px 12px;font:inherit;font-size:1.5rem;font-weight:900;letter-spacing:.5px;cursor:pointer;box-shadow:0 8px 0 #0005;transition:transform .06s,box-shadow .06s;touch-action:manipulation}
+#bigclap:active{transform:translateY(7px);box-shadow:0 1px 0 #0005}
+.gold{position:fixed;z-index:40;font-size:3.4rem;cursor:pointer;touch-action:manipulation;animation:gfloat 1.4s ease-in-out infinite alternate;filter:drop-shadow(0 0 10px #ffd54a)}
+@keyframes gfloat{to{transform:translateY(-14px) rotate(8deg) scale(1.1)}}
+#banner{min-height:1.4em;font-weight:900;color:var(--accent);margin:2px 0}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--card);color:var(--fg);border:2px solid var(--accent);border-radius:12px;padding:10px 16px;font-weight:700;z-index:45;display:none;box-shadow:0 4px 14px #0004;max-width:90vw}
+.blob{position:absolute;width:30%;aspect-ratio:1/1;border-radius:50%;background:radial-gradient(circle,rgba(255,40,60,var(--ro,0)) 0,rgba(255,40,60,0) 70%);transform:translate(-50%,-50%);display:none;z-index:3;pointer-events:none;touch-action:none}
+#stage.frenzy{filter:drop-shadow(0 0 22px #ffd54a)}
+.statline{font-size:.8rem;opacity:.7;margin:2px 0 6px}
+#say{position:absolute;left:50%;top:-6px;transform:translateX(-50%);background:var(--card);color:var(--fg);border:2px solid var(--accent);border-radius:14px;padding:4px 12px;font-weight:900;opacity:0;pointer-events:none;z-index:7;white-space:nowrap}
+.qrow{display:flex;gap:6px;margin-bottom:8px}
+#crowd{max-width:340px;margin:6px auto}
+.crow{display:flex;align-items:center;gap:8px;margin:3px 0;background:var(--card);border-radius:10px;padding:2px 10px;overflow:hidden;text-align:left}
+.crow b{margin-left:auto;opacity:.7;font-size:.85rem}
+.ce{font-size:1.2rem;white-space:nowrap;display:inline-block;animation:bob 1s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-3px)}}
+#toast{z-index:90}
+#news{min-height:2.8em;font-size:.85rem;background:var(--card);border-radius:10px;padding:6px 10px;margin:4px 0 8px;display:flex;align-items:center;justify-content:center;transition:opacity .4s}
+.left{background:linear-gradient(180deg,rgba(255,90,95,.14),transparent);border-radius:18px;padding:8px 6px}
+.right{background:var(--dim);border-radius:18px;padding:10px}
+.ach{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.ach span{width:40px;height:40px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:1.3rem;opacity:.3;filter:grayscale(1);cursor:pointer}
+.ach span.got{opacity:1;filter:none;outline:2px solid var(--accent)}
+#shop button.locked{opacity:.5;filter:grayscale(1)}
+#sure{position:fixed;inset:0;z-index:80;background:#000b;display:none;align-items:center;justify-content:center;padding:16px}
+#sure.on{display:flex}
+#sure p{margin:6px 0 10px}
+#wipe{width:100%;background:#c0392b;color:#fff;border:0;border-radius:10px;padding:10px;font:inherit;font-weight:700;cursor:pointer}
+#menu{position:fixed;inset:0;z-index:60;background:#000a;display:none;align-items:center;justify-content:center;padding:16px}
+#menu.on{display:flex}
+.mbox{background:var(--card);color:var(--fg);border-radius:16px;padding:16px;width:min(92vw,420px);max-height:90vh;overflow:auto;user-select:text;-webkit-user-select:text}
+.mrow{display:flex;gap:8px;margin:6px 0}
+.mrow button,#mclose{flex:1;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px;font:inherit;font-weight:700;cursor:pointer}
+.mrow button.on{outline:3px solid var(--fg)}
+#mclose{width:100%;margin-top:12px}
+#mtext,#mcode{width:100%;border-radius:10px;border:2px solid var(--dim);background:var(--bg);color:var(--fg);padding:8px;font:inherit}
+#mcode{flex:2;width:auto;min-width:0}
+.q-low .ce,.q-low .gold,.q-low #win h3{animation:none}
+.q-low .gold,.q-low #stage.frenzy{filter:none}
+body.q-ultra{background:radial-gradient(circle at 50% 18%,var(--card),var(--bg) 70%)}
+.q-ultra #stage{filter:drop-shadow(0 0 16px rgba(255,90,95,.45))}
+.q-ultra #stage.frenzy{filter:drop-shadow(0 0 34px #ffd54a)}
+#shop .qrow button{justify-content:center;margin:0;padding:6px}
+#shop .qrow button.on{background:var(--accent);color:#fff}
+#win{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;background:#000c;color:#fff;text-align:center;overflow:hidden;cursor:pointer;padding:20px}
+#win.on{display:flex;animation:fadein .5s}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+#win h3{font-size:clamp(1.8rem,8vw,3.6rem);margin:0;animation:boom 1.2s ease-in-out infinite alternate;text-shadow:0 0 24px #ffd54a}
+@keyframes boom{from{transform:scale(.9) rotate(-2deg)}to{transform:scale(1.12) rotate(2deg)}}
+#win p{margin:12px 0 0;opacity:.85}
+.conf{position:absolute;top:-60px;font-size:2rem;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+.tools button,label.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;display:inline-block;margin:3px}
+input[type=file]{display:none}
+
+/* Responsive polish */
+body{min-height:100vh}
+.wrap{gap:16px;padding:clamp(10px,2.5vw,22px)}
+.left,.right{border-radius:20px}
+#stage{filter:drop-shadow(0 10px 24px #0003)}
+#photo{box-shadow:0 8px 24px #0003}
+#bigclap{font-weight:900;letter-spacing:.03em}
+@media(max-width:640px){.wrap{display:block}.left,.right{margin-bottom:14px}.right{padding:12px}#stage{width:min(78vw,340px)}}
+
+.mid{flex:1 1 240px;background:var(--dim);border-radius:20px;padding:10px}
+.mid h2{margin-top:4px}
+@media(min-width:900px){.wrap{max-width:1200px;display:grid;grid-template-columns:minmax(300px,1fr) minmax(240px,.8fr) minmax(320px,1.1fr);align-items:start}}
+@media(max-width:899px){.mid{margin-bottom:14px}}
+.utiles{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+#shop .utiles button{width:48px;height:48px;padding:0;margin:0;justify-content:center;font-size:1.6rem}
+#shop .utiles button.sel{outline:3px solid var(--fg)}
+#utip{min-height:2.4em;margin:2px 0 8px}
+.rain{position:fixed;top:-40px;pointer-events:none;z-index:0;opacity:.35;animation:rainfall linear forwards}
+@keyframes rainfall{to{transform:translateY(110vh) rotate(360deg)}}
+.q-low .rain{display:none}
+.wrap{position:relative;z-index:1}
+#stage::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.26),transparent 45%)}
+#crowd:empty::before{content:"Buy helpers and they show up here.";font-size:.85rem;opacity:.7}
+@media(max-width:899px){.wrap{display:flex;flex-direction:column}.right{order:2}.mid{order:3}}
+.mset{display:flex;align-items:center;gap:10px;margin:6px 0}
+.mset input{flex:1;accent-color:var(--accent)}
+
+/* Browser-style loading screen */
+#loader{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:#0d0d12;padding:16px;font-family:system-ui,sans-serif}
+#loader.gone{animation:loaderOut .6s ease-in forwards;pointer-events:none}
+@keyframes loaderOut{to{opacity:0;transform:scale(.96)}}
+.browser{width:min(92vw,520px);background:#1e1e24;border-radius:12px;overflow:hidden;box-shadow:0 20px 60px #000a,0 0 0 1px #ffffff10;display:flex;flex-direction:column}
+.btitlebar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#2a2a32;border-bottom:1px solid #ffffff10}
+.bdots{display:flex;gap:6px}
+.bdots span{width:12px;height:12px;border-radius:50%}
+.bdots .r{background:#ff5f57}.bdots .y{background:#febc2e}.bdots .g{background:#28c840}
+.btab{flex:1;background:#1e1e24;border-radius:8px;padding:6px 12px;font-size:.8rem;color:#ccc;display:flex;align-items:center;gap:8px;max-width:220px}
+.btab img{width:16px;height:16px;border-radius:4px}
+.baddr{margin:0 12px 10px;background:#121218;border-radius:8px;padding:8px 14px;font-size:.85rem;color:#8ab4f8;display:flex;align-items:center;gap:8px;border:1px solid #ffffff10}
+.baddr::before{content:"🔒";font-size:.75rem}
+.bcontent{flex:1;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;background:linear-gradient(180deg,#1a1a22,#121218);gap:18px}
+.bcontent img.logo{width:72px;height:72px;border-radius:18px;box-shadow:0 8px 24px #0006;animation:logoPulse 1.8s ease-in-out infinite alternate}
+@keyframes logoPulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+.bcredit{display:flex;align-items:center;gap:14px;color:#eee;font-size:1.25rem;font-weight:600}
+.bcredit img{width:52px;height:52px;border-radius:14px;box-shadow:0 4px 14px #0005}
+.bcredit span{opacity:.95}
+.bbar{width:min(70%,220px);height:4px;background:#ffffff15;border-radius:4px;overflow:hidden;margin-top:8px}
+.bbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7F56D9,#B692F6);border-radius:4px;animation:loadBar 2.2s ease-out forwards}
+@keyframes loadBar{to{width:100%}}
+.btap{font-size:.8rem;color:#888;margin-top:6px}
+
+/* Startup splash */
+#splash{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,var(--card),var(--bg) 70%);padding:24px;text-align:center;overflow:hidden}
+#splash.gone{animation:splashOut .7s ease-in forwards;pointer-events:none}
+@keyframes splashOut{to{opacity:0;transform:scale(1.08)}}
+#splash .sface{width:min(55vw,220px);aspect-ratio:1;border-radius:50%;border:6px solid var(--accent);object-fit:cover;box-shadow:0 12px 40px #0004;animation:sfloat 2.4s ease-in-out infinite alternate;margin-bottom:18px}
+@keyframes sfloat{from{transform:translateY(0) scale(1)}to{transform:translateY(-12px) scale(1.03)}}
+#splash h1{font-size:clamp(1.6rem,6vw,2.4rem);margin:0 0 6px;background:linear-gradient(90deg,var(--accent),#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent;animation:stitle .8s ease-out}
+@keyframes stitle{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+#splash .stag{opacity:.75;margin:0 0 28px;font-size:1rem;animation:stitle .8s .15s ease-out both}
+#splash .sbtns{display:flex;flex-direction:column;gap:12px;width:min(80vw,280px);animation:stitle .8s .3s ease-out both}
+#splash .sbtns button{background:var(--accent);color:#fff;border:0;border-radius:44px;padding:16px 20px;font:inherit;font-size:1.35rem;font-weight:900;letter-spacing:.5px;cursor:pointer;box-shadow:0 8px 0 #0005;transition:transform .08s,box-shadow .08s}
+#splash .sbtns button:active{transform:translateY(4px);box-shadow:0 4px 0 #0005}
+#splash #ssettings{background:var(--card);color:var(--fg);border:2px solid var(--accent);box-shadow:0 6px 0 #0003;font-size:1.05rem;padding:12px 18px}
+#splash .sclaps{position:absolute;font-size:2rem;opacity:.25;pointer-events:none;animation:sclap 3s linear infinite}
+@keyframes sclap{0%{transform:translateY(0) rotate(0);opacity:.3}100%{transform:translateY(-100vh) rotate(360deg);opacity:0}}
+.wrap.start-hide{visibility:hidden;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="loader">
+  <div class="browser">
+    <div class="btitlebar">
+      <div class="bdots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+      <div class="btab"><img src="./browse-logo.jpg" alt=""> Browse</div>
+    </div>
+    <div class="baddr">browse://clap-sebastians-cheeks</div>
+    <div class="bcontent">
+      <div class="bcredit">
+        <img src="./browse-logo.jpg" alt="Browse logo">
+        <span>Made by Ondra</span>
+      </div>
+      <div class="bbar"><i></i></div>
+      <div class="btap">loading game…</div>
+    </div>
+  </div>
+</div>
+<div id="splash">
+  <img class="sface" src="./sebastian-main.webp" alt="Sebastian">
+  <h1 id="stitle">Clap Sebastian’s Cheeks</h1>
+  <p class="stag">Cookie Clicker style · clap those cheeks</p>
+  <div class="sbtns">
+    <button id="splay">▶ PLAY</button>
+    <button id="ssettings">⚙ Settings</button>
+  </div>
+</div>
+<div class="wrap start-hide">
+<div class="left">
+  <h1 id="gname">Clap Sebastian’s Cheeks Clicker</h1>
+  <div id="news"></div>
+  <div id="total">0 claps</div>
+  <div id="cps">0 per second</div>
+  <div id="banner"></div>
+  <div class="statline" id="stats"></div>
+  <div class="statline">Hit the cheeks for double claps.</div>
+  <div id="stage">
+    <svg id="face" viewBox="0 0 200 200" style="display:none">
+      <circle cx="100" cy="100" r="94" fill="#ffd2a8" stroke="#c98b5c" stroke-width="3"/>
+      <path d="M40 62 Q100 20 160 62 Q150 38 100 32 Q50 38 40 62Z" fill="#5a3a22"/>
+      <ellipse cx="70" cy="88" rx="9" ry="11" fill="#fff" stroke="#333"/><circle cx="70" cy="90" r="5" fill="#222"/>
+      <ellipse cx="130" cy="88" rx="9" ry="11" fill="#fff" stroke="#333"/><circle cx="130" cy="90" r="5" fill="#222"/>
+      <path d="M58 72 Q70 66 82 72M118 72 Q130 66 142 72" stroke="#5a3a22" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M97 98 Q94 112 100 114 Q106 112 103 98" fill="#f0b088"/>
+      <circle id="cl" cx="52" cy="124" r="26" fill="#ff5a5a" opacity=".3"/>
+      <circle id="cr" cx="148" cy="124" r="26" fill="#ff5a5a" opacity=".3"/>
+      <path id="mouth" d="M78 142 Q100 156 122 142" stroke="#8a2b2b" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </svg>
+    <img id="photo" src="./sebastian-main.webp" alt="Main game photo">
+    <div class="blob" id="bl" style="left:29%;top:61%"></div><div class="blob" id="br" style="left:71%;top:61%"></div><div id="say"></div>
+  </div>
+  <button id="bigclap">👋 CLAP THOSE CHEEKS</button>
+  <div class="tools">
+    <button id="menubtn">Menu</button><button id="mute">Sound: on</button><button id="theme">Theme: auto</button>
+  </div>
+</div>
+<div class="mid">
+  <h2>Your crowd</h2>
+  <div id="crowd"></div>
+  <h2>Achievements</h2>
+  <div class="ach" id="ach"></div>
+  <div class="c" id="achinfo"></div>
+  <h2>Stats</h2>
+  <div class="c" id="mstats"></div>
+</div>
+<div class="right" id="shop"></div>
+</div>
+<div id="menu"><div class="mbox">
+<h2>Menu</h2>
+<div class="mrow"><button id="msave">Save to file</button><button id="mload">Load file</button></div>
+<input type="file" id="mfile" accept=".clap,.json,.txt">
+<div class="mrow"><button id="mslot">Load last browser save</button></div>
+<div class="mrow"><button id="mexp">Export code</button><button id="mimp">Import code</button></div>
+<textarea id="mtext" rows="3" placeholder="Your save code appears here. Paste one here to import it."></textarea>
+<h2>Enter code</h2>
+<div class="mrow"><input id="mcode" placeholder="Enter a code" autocomplete="off" autocapitalize="characters" maxlength="30"><button id="mgo">Redeem</button></div>
+<h2>Settings</h2>
+<label class="mset">Volume <input type="range" id="mvol" min="0" max="100" value="100"></label>
+<div class="mrow"><button id="mvoice">Voice lines: off</button></div>
+<div class="mrow"><button id="mvib">Vibration: on</button><button id="mrain">Falling 👏: on</button></div>
+<div class="mrow"><button id="mnews">News ticker: on</button><button id="mnum">Numbers: short</button></div>
+<div class="mrow"><button id="mfull">Fullscreen</button><button id="mrs">Reset settings</button></div>
+<h2>Game name</h2>
+<div class="mrow"><input id="mname" maxlength="60" placeholder="Name of the game" style="flex:1;min-width:0;width:100%;border-radius:10px;border:2px solid var(--dim);background:var(--bg);color:var(--fg);padding:8px;font:inherit"></div>
+<h2>Quality</h2>
+<div class="mrow" id="mq"><button data-q="low">Low</button><button data-q="medium">Medium</button><button data-q="ultra">Ultra</button></div>
+<div class="c" id="qinfo"></div>
+<h2>How to play</h2>
+<div class="c">Tap the face or the big button to clap. Hit the cheeks for double claps, and click fast for a combo. Buy helpers and upgrades in the store, and tap golden stars when they appear. After 1,000,000 claps in one run you can start over for stars, then spend them on research.</div>
+<h2>About</h2>
+<div class="c">The game autosaves every few seconds. Save to file makes save.clap, which you can load on any device.</div>
+<h2>Reset</h2>
+<button id="wipe">Reset game</button>
+<button id="mclose">Close</button>
+</div></div>
+<div id="sure"><div class="mbox"><h2>Are you sure?</h2><p>Your claps, helpers, upgrades and stars go back to zero.</p><div class="mrow"><button id="syes">Yes</button><button id="sno">No</button></div></div></div>
+<div id="toast"></div>
+<div id="win"><h3>👏 1,400,000 CLAPS! 👏</h3><p>Your total just passed 1,400,000.</p><p>Tap to keep clapping</p></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},stage=$('stage');
+var B=[
+ {id:'hand',n:'Helper hand',cps:.1,base:15},
+ {id:'friend',n:'Friend',cps:1,base:100},
+ {id:'gym',n:'Gym bro',cps:8,base:1100},
+ {id:'machine',n:'Slap machine',cps:47,base:12000},
+ {id:'army',n:'Clap army',cps:260,base:130000},
+ {id:'robot',n:'Clap robot',cps:1400,base:1400000},
+ {id:'stadium',n:'Stadium crowd',cps:7800,base:20000000},
+ {id:'factory',n:'Clap factory',cps:44000,base:330000000},
+ {id:'portal',n:'Clap portal',cps:260000,base:5100000000},
+ {id:'time',n:'Time machine',cps:1600000,base:75000000000}
+];
+var U=[
+ {id:'u1',n:'Strong palm',d:'Clicks give x2',cost:100,m:2},
+ {id:'u2',n:'Iron palm',d:'Clicks give x2',cost:1000,m:2},
+ {id:'u3',n:'Thunder palm',d:'Clicks give x3',cost:15000,m:3},
+ {id:'u4',n:'Twin hands',d:'Helpers clap twice as fast',cost:50000,cpsm:2},
+ {id:'u5',n:'Boxing gloves',d:'Each click gives 5x',cost:400000,m:5},
+ {id:'u6',n:'Rhythm drummer',d:'Helpers clap 3x as fast',cost:2500000,cpsm:3},
+ {id:'u7',n:'Cheek armor',d:'Clicks give 10x',cost:60000000,m:10},
+ {id:'u8',n:'Rhythm engine',d:'Helpers clap 4x as fast',cost:900000000,cpsm:4}
+];
+var S={claps:0,all:0,own:{},up:{},ach:{}};
+try{var sv=JSON.parse(localStorage.getItem('cheekclicker')||'null');if(sv&&typeof sv==='object'){S.claps=+sv.claps||0;S.all=+sv.all||0;S.own=sv.own||{};S.up=sv.up||{};S.won=!!sv.won;S.ach=sv.ach||{};S.clicks=+sv.clicks||0;S.t=+sv.t||0;S.stars=+sv.stars||0;S.base=+sv.base||0;S.hits=+sv.hits||0;S.golds=+sv.golds||0;S.bestc=+sv.bestc||1;S.play=+sv.play||0;S.spent=+sv.spent||0;S.res=sv.res||{};S.codes=sv.codes||{};S.boost=+sv.boost||0}}catch(e){}
+function cost(b){return Math.ceil(b.base*Math.pow(1.15,S.own[b.id]||0))}
+function fmt(n){
+ if(ST.num==='full')return Math.floor(n).toLocaleString('en-US');
+ if(n<1000)return n<10&&n%1?n.toFixed(1):String(Math.floor(n));
+ var s=['K','M','B','T','Qa','Qi','Sx'],i=-1;
+ while(n>=1000&&i<s.length-1){n/=1000;i++}
+ return n.toFixed(2)+s[i];
+}
+var qty=1,gameName='Clap Sebastian’s Cheeks Clicker',streak=0,lastClick=0,frenzyUntil=0,MS=[100,1000,10000,100000,1000000,10000000];
+function comboMult(){var n=Date.now();streak=n-lastClick<500?streak+1:1;lastClick=n;return 1+Math.min(4,Math.floor(streak/8))}
+function cmNow(){return Date.now()-lastClick<500?1+Math.min(4,Math.floor(streak/8)):1}
+function costN(b,n){var o=S.own[b.id]||0;return Math.ceil(b.base*Math.pow(1.15,o)*(Math.pow(1.15,n)-1)/.15*Math.pow(.98,lv('disc')))}
+var cfUntil=0,selU='',UE={u1:'🖐️',u2:'🥊',u3:'⚡',u4:'🤲',u5:'🧤',u6:'🥁',u7:'🛡️',u8:'⚙️'},rArm=0,shopKey=-1,crowdKey='',EM={hand:'🤚',friend:'🧑',gym:'💪',machine:'🤖',army:'🪖',robot:'🦾',stadium:'🏟️',factory:'🏭',portal:'🌀',time:'⏳'};
+var RS=[
+ {id:'click',n:'Stronger palms',e:'🖐️',d:'Clicks +25% each level',b:1,g:1.6},
+ {id:'cps',n:'Faster helpers',e:'⏩',d:'Helpers +15% each level',b:1,g:1.7},
+ {id:'gold',n:'Star magnet',e:'🧲',d:'Golden stars appear 10% more often each level',b:2,g:1.8},
+ {id:'start',n:'Head start',e:'🚀',d:'Start each run with 10,000 claps per level',b:2,g:1.8},
+ {id:'disc',n:'Bargain hunter',e:'🏷️',d:'Helpers cost 2% less each level',b:3,g:2}
+];
+function lv(id){return (S.res&&S.res[id])||0}
+function avail(){return (S.stars||0)-(S.spent||0)}
+function rcost(r){return Math.ceil(r.b*Math.pow(r.g,lv(r.id)))}
+function buyRes(id){var r=RS.filter(function(x){return x.id===id})[0];if(!r)return;var c=rcost(r);if(avail()<c)return;S.spent=(S.spent||0)+c;S.res=S.res||{};S.res[id]=lv(id)+1;save();buildShop();refresh();toast(r.n+' is now level '+lv(id))}
+function gainNow(){return Math.floor(Math.sqrt(Math.max(0,S.all-(S.base||0))/1e6))}
+function rtext(){var g=gainNow();return (g<1?'Needs 1,000,000 claps in one run':'Gain '+g+(g>1?' stars':' star')+'; claps, helpers and upgrades reset')+'. Each star adds 10% to all claps. Stars are kept when you start over and can be spent on research. You have '+avail()+' to spend, '+(S.stars||0)+' earned.'}
+function rebirth(){
+ var g=gainNow();if(g<1)return;
+ if(Date.now()-rArm>3000){rArm=Date.now();toast('Tap Start over again to confirm');return}
+ S.stars=(S.stars||0)+g;S.base=S.all;S.claps=10000*lv('start');S.own={};S.up={};rArm=0;save();buildShop();refresh();toast('You now have '+S.stars+' stars');
+}
+function bm(b){var n=S.own[b.id]||0,m=1;[10,25,50,100,150].forEach(function(t){if(n>=t)m*=2});return m}
+function nextM(b){var n=S.own[b.id]||0;return [10,25,50,100,150].filter(function(x){return n<x})[0]||'max'}
+function mult(){return (Date.now()<frenzyUntil?7:1)*(Date.now()<(S.boost||0)?2:1)*(1+.1*(S.stars||0))}
+function clickPower(){var p=mult()*(Date.now()<cfUntil?20:1)*(1+.25*lv('click'));U.forEach(function(u){if(S.up[u.id]&&u.m)p*=u.m});return p}
+function cps(){var t=0,m=1;U.forEach(function(u){if(S.up[u.id]&&u.cpsm)m*=u.cpsm});B.forEach(function(b){t+=(S.own[b.id]||0)*b.cps*bm(b)});return t*m*mult()*(1+.15*lv('cps'))}
+function save(){S.t=Date.now();try{localStorage.setItem('cheekclicker',JSON.stringify(S))}catch(e){}}
+var clapAudio=new Audio('./anime-ahh.mp3');
+clapAudio.preload='auto';
+clapAudio.volume=1;
+var voiceMap={
+ 'Ow':'./ow.mp3',
+ 'Hey':'./hey.mp3',
+ 'Ouch':'./ouch.mp3',
+ 'Not so hard':'./not-so-hard.mp3',
+ 'My cheeks':'./my-cheeks.mp3'
+};
+var voiceAudio={};
+Object.keys(voiceMap).forEach(function(k){var a=new Audio(voiceMap[k]);a.preload='auto';voiceAudio[k]=a});
+var muted=false;try{muted=localStorage.getItem('cc-mute')==='1'}catch(e){}
+var Q='medium';try{Q=localStorage.getItem('cc-q')||'medium'}catch(e){}
+var ST={vol:100,vib:1,rain:1,news:1,num:'short',voice:0};
+try{var so=JSON.parse(localStorage.getItem('cc-set')||'null');if(so)for(var sk in so)ST[sk]=so[sk]}catch(e){}
+function saveSet(){try{localStorage.setItem('cc-set',JSON.stringify(ST))}catch(e){}}
+function sound(){
+ if(muted||ST.vol===0)return;
+ try{
+  var a=clapAudio.cloneNode();
+  a.volume=ST.vol/100;
+  a.currentTime=0;
+  var p=a.play();
+  if(p&&typeof p.catch==='function')p.catch(function(err){console.warn('Clap audio could not play:',err)});
+ }catch(e){console.warn('Clap audio error:',e)}
+}
+function playVoice(line){
+ if(muted||ST.vol===0||!ST.voice)return;
+ try{
+  var src=voiceMap[line];
+  if(!src)return;
+  var a=voiceAudio[line]?voiceAudio[line].cloneNode():new Audio(src);
+  a.volume=ST.vol/100;
+  a.currentTime=0;
+  var p=a.play();
+  if(p&&typeof p.catch==='function')p.catch(function(err){console.warn('Voice audio could not play:',err)});
+ }catch(e){console.warn('Voice audio error:',e)}
+}
+var heat=0;
+var adjusting=false;
+var FACE={n:'./sebastian-main.webp',h:'./sebastian-clapped.webp',x:'./sebastian-hard.webp'},faceT=0;
+for(var fk in FACE){var pi=new Image();pi.src=FACE[fk]}
+function setFace(st){var im=$('photo');im.src=FACE[st];clearTimeout(faceT);if(st!=='n')faceT=setTimeout(function(){im.src=FACE.n},st==='x'?800:380)}
+function rain(){var r=document.createElement('div');r.className='rain';r.textContent='👏';r.style.left=Math.random()*100+'vw';r.style.fontSize=(14+Math.random()*22)+'px';r.style.animationDuration=(5+Math.random()*5)+'s';document.body.appendChild(r);setTimeout(function(){r.remove()},10500)}
+stage.addEventListener('pointerdown',function(e){e.preventDefault();if(adjusting)return;var r=stage.getBoundingClientRect();doClap(e.clientX-r.left,e.clientY-r.top)});
+function slapFx(x,y){
+ var W=stage.clientWidth,dir=x<W/2?-1:1,from=W*.6,gap=16;
+ [-1,1].forEach(function(d){
+  var h=document.createElement('div');h.className='hand2';h.textContent='🤚';h.style.left=x+'px';h.style.top=y+'px';
+  stage.appendChild(h);
+  var sx=d>0?-1:1,at=function(px,sc){return 'translate(calc(-50% + '+px+'px),-50%) scaleX('+sx+') scale('+sc+')'};
+  var a=h.animate([
+   {transform:at(d*from,.8),opacity:0,offset:0},
+   {transform:at(d*from*.5,.95),opacity:1,offset:.18},
+   {transform:at(d*gap,1.1),opacity:1,offset:.4},
+   {transform:at(d*(gap-6),1.2),opacity:1,offset:.5},
+   {transform:at(d*gap,1),opacity:1,offset:.7},
+   {transform:at(d*gap*2,.9),opacity:0,offset:1}
+  ],{duration:520,easing:'ease-out'});
+  a.onfinish=function(){h.remove()};
+ });
+ setTimeout(function(){
+  if(Q==='low')return;
+  var ring=document.createElement('div');ring.className='ring';ring.style.left=x+'px';ring.style.top=y+'px';stage.appendChild(ring);
+  var ra=ring.animate([{transform:'scale(.3)',opacity:.9},{transform:'scale(1.8)',opacity:0}],{duration:380,easing:'ease-out'});
+  ra.onfinish=function(){ring.remove()};
+  var el=$('face').style.display==='none'?$('photo'):$('face');
+  el.animate([
+   {transform:'scale(1) rotate(0deg)'},
+   {transform:'scale('+(Q==='ultra'?'1.1,.9':'1.07,.93')+') rotate('+(dir*3)+'deg)',offset:.3},
+   {transform:'scale(.98,1.03) rotate('+(-dir)+'deg)',offset:.6},
+   {transform:'scale(1) rotate(0deg)'}
+  ],{duration:420,easing:'cubic-bezier(.2,.8,.3,1)'});
+  sparks(x,y);
+ },200);
+}
+function doClap(x,y){
+ var cm=comboMult(),hit=cheekHit(x,y),p=clickPower()*cm*(hit?2:1);S.clicks=(S.clicks||0)+1;if(hit)S.hits=(S.hits||0)+1;
+ S.claps+=p;S.all+=p;heat=Math.min(100,heat+8);
+ if(cm>(S.bestc||1))S.bestc=cm;
+ slapFx(x,y);
+ setFace((cm>=3||heat>=60||Date.now()<frenzyUntil)?'x':'h');
+ var t=document.createElement('div');t.className='pop';t.textContent='+'+fmt(p)+(hit?' cheek hit':'');t.style.left=(x+8)+'px';t.style.top=(y-20)+'px';
+ stage.appendChild(t);setTimeout(function(){t.remove()},900);
+ sound();try{ST.vib&&navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+ if(Math.random()<.25)sayIt();
+ $('mouth').setAttribute('d',Math.random()<.5?'M80 148 Q100 134 120 148':'M84 140 Q100 160 116 140 Z');
+ refresh();
+}
+var hold=null;
+function bigOnce(){
+ var W=stage.clientWidth,H=stage.clientHeight,s=Math.random()<.5;
+ doClap(W*(s?.74:.26)+(Math.random()-.5)*30,H*.62+(Math.random()-.5)*30);
+}
+$('bigclap').addEventListener('pointerdown',function(e){e.preventDefault();bigOnce();clearInterval(hold);hold=setInterval(bigOnce,170)});
+['pointerup','pointerleave','pointercancel'].forEach(function(n){$('bigclap').addEventListener(n,function(){clearInterval(hold)})});
+document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;if(e.code==='Space'&&!e.repeat){e.preventDefault();bigOnce()}});
+function buy(kind,id){
+ if(kind==='b'){var b=B.filter(function(x){return x.id===id})[0],c=costN(b,qty);if(S.claps<c)return;S.claps-=c;S.own[id]=(S.own[id]||0)+qty}
+ else{var u=U.filter(function(x){return x.id===id})[0];if(S.claps<u.cost||S.up[id])return;S.claps-=u.cost;S.up[id]=1}
+ save();buildShop();refresh();
+}
+function buildShop(){
+ var h='<h2>Upgrades</h2><div class="utiles">',any=false;
+ U.forEach(function(u){if(S.up[u.id]||S.all<u.cost*.4)return;any=true;h+='<button data-k="u" data-id="'+u.id+'" class="'+(selU===u.id?'sel':'')+'">'+UE[u.id]+'</button>'});
+ h+='</div><div id="utip" class="c">'+(any?'Tap an upgrade to read it, tap again to buy.':'No upgrades available yet.')+'</div>';
+ h+='<h2>Helpers</h2><div class="qrow">'+[1,10,100].map(function(n){return '<button data-k="q" data-id="'+n+'"'+(qty===n?' class="on"':'')+'>x'+n+'</button>'}).join('')+'</div>';
+ var lk=0;B.forEach(function(b){if(!S.own[b.id]&&S.all<b.base*.5){if(!lk++)h+='<button class="locked" data-k="x" disabled><span><span class="n">??? Locked</span><br><span class="c">Keep clapping</span></span></button>';return}h+='<button data-k="b" data-id="'+b.id+'"><span><span class="n">'+EM[b.id]+' '+b.n+'</span><br><span class="c">+'+fmt(b.cps*bm(b))+' each per second · next x2 at '+nextM(b)+' · <span data-cost="'+b.id+'"></span> claps</span></span><span class="q">'+(S.own[b.id]||0)+'</span></button>'});
+ h+='<h2>Research</h2><div class="c">Stars to spend: <b>'+avail()+'</b>. Every level can be bought again, with no limit.</div>';
+ RS.forEach(function(r){h+='<button data-k="s" data-id="'+r.id+'"><span><span class="n">'+r.e+' '+r.n+'</span><br><span class="c">'+r.d+' · '+rcost(r)+' star'+(rcost(r)>1?'s':'')+'</span></span><span class="q">'+lv(r.id)+'</span></button>'});
+ h+='<h2>Stars</h2><button data-k="r" data-id="r"><span><span class="n">Start over</span><br><span class="c" id="rtxt"></span></span></button>';
+ $('shop').innerHTML=h;
+}
+$('shop').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.k==='q'){qty=+b.dataset.id;buildShop();refresh();return}if(b.dataset.k==='s'){buyRes(b.dataset.id);return}if(b.dataset.k==='r'){rebirth();return}if(b.dataset.k==='u'&&selU!==b.dataset.id){selU=b.dataset.id;var uu=U.filter(function(x){return x.id===selU})[0];$('shop').querySelectorAll('.utiles button').forEach(function(t){t.classList.toggle('sel',t.dataset.id===selU)});$('utip').textContent=uu.n+': '+uu.d+' · '+fmt(uu.cost)+' claps';return}selU='';buy(b.dataset.k,b.dataset.id)});
+function celebrate(){
+ var w=$('win');w.classList.add('on');
+ var em=['👏','🎉','✨','👏','🔥'];
+ for(var i=0;i<(Q==='low'?25:Q==='ultra'?160:70);i++){(function(){
+  var c=document.createElement('span');c.className='conf';c.textContent=em[Math.floor(Math.random()*em.length)];
+  c.style.left=(Math.random()*100)+'%';c.style.animationDuration=(2.5+Math.random()*3)+'s';c.style.animationDelay=(Math.random()*3)+'s';
+  w.appendChild(c);setTimeout(function(){c.remove()},7000);
+ })()}
+}
+$('win').addEventListener('click',function(){$('win').classList.remove('on')});
+function refresh(){
+ var uk=B.filter(function(b){return S.own[b.id]||S.all>=b.base*.5}).length+U.filter(function(u){return !S.up[u.id]&&S.all>=u.cost*.4}).length;
+ if(uk!==shopKey){shopKey=uk;buildShop()}
+ if(!S.won&&S.all>=1400000){S.won=true;save();celebrate()}
+ $('total').textContent=fmt(S.claps)+(Math.floor(S.claps)===1?' clap':' claps');
+ $('cps').textContent=fmt(cps())+' per second';
+ $('stats').textContent=(S.clicks||0).toLocaleString('en-US')+' clicks · combo x'+cmNow()+(S.stars?' · '+avail()+' of '+S.stars+' stars':'')+(Date.now()<(S.boost||0)?' · 2x boost '+mmss(S.boost-Date.now()):'');
+ var ck=B.map(function(b){return S.own[b.id]||0}).join(',');
+ if(ck!==crowdKey){crowdKey=ck;$('crowd').innerHTML=B.map(function(b,i){var n=S.own[b.id]||0;if(!n)return '';return '<div class="crow"><span class="ce" style="animation-delay:'+(i*.15)+'s">'+EM[b.id].repeat(Math.min(n,10))+'</span><b>x'+n+'</b></div>'}).join('')}
+ document.title=fmt(S.claps)+' claps - '+gameName;
+ var bs=$('shop').querySelectorAll('button');
+ for(var i=0;i<bs.length;i++){
+  var k=bs[i].dataset.k,id=bs[i].dataset.id,c;if(k==='q'||k==='x')continue;
+  if(k==='s'){var rs=RS.filter(function(x){return x.id===id})[0];bs[i].disabled=avail()<rcost(rs);continue}
+  if(k==='r'){bs[i].disabled=gainNow()<1;var rt=$('rtxt');if(rt)rt.textContent=rtext();continue}
+  if(k==='b'){var b=B.filter(function(x){return x.id===id})[0];c=costN(b,qty);var sp=bs[i].querySelector('[data-cost]');if(sp)sp.textContent=fmt(c)}
+  else c=U.filter(function(x){return x.id===id})[0].cost;
+  if(k==='u')bs[i].classList.toggle('locked',S.claps<c);else bs[i].disabled=S.claps<c;
+ }
+ var o=Math.min(.95,.3+heat/100*.65);$('cl').setAttribute('opacity',o);$('cr').setAttribute('opacity',o);
+ if(!adjusting){var ro=Math.min(.7,heat/100*.8);$('bl').style.setProperty('--ro',ro);$('br').style.setProperty('--ro',ro)}
+ stage.classList.toggle('frenzy',Date.now()<frenzyUntil||Date.now()<cfUntil);
+ S.ach=S.ach||{};
+ AC.forEach(function(a,i){var k='a'+i;if(!S.ach[k]&&a.f()){S.ach[k]=1;toast('Achievement: '+a.t);save();renderAch()}});
+}
+var last=Date.now(),tick=0;
+setInterval(function(){
+ var now=Date.now(),dt=(now-last)/1000;last=now;
+ var g=cps()*dt;S.play=(S.play||0)+dt;if(g>0){S.claps+=g;S.all+=g}
+ heat=Math.max(0,heat-dt*12);
+ if(Q!=='low'&&ST.rain&&g>0&&Math.random()<Math.min(.12,.01+Math.log10(cps()+1)*.012)*(Q==='ultra'?1.8:1))rain();
+ refresh();
+ if(++tick%50===0)save();if(tick%10===0)renderStats();
+},100);
+function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},3500)}
+function banner(t){$('banner').textContent=t;clearTimeout(banner.t);banner.t=setTimeout(function(){$('banner').textContent=''},5000)}
+var LN=['Ow','Hey','Ouch','Not so hard','My cheeks'];
+function sayIt(){
+ var line=LN[Math.floor(Math.random()*LN.length)];
+ var e=$('say');
+ e.textContent=line;
+ e.animate([{opacity:0,transform:'translate(-50%,6px)'},{opacity:1,transform:'translate(-50%,-4px)',offset:.2},{opacity:1,transform:'translate(-50%,-4px)',offset:.7},{opacity:0,transform:'translate(-50%,-14px)'}],{duration:900,fill:'forwards'});
+ playVoice(line);
+}
+$('mute').textContent='Sound: '+(muted?'off':'on');
+$('mute').addEventListener('click',function(){muted=!muted;$('mute').textContent='Sound: '+(muted?'off':'on');try{localStorage.setItem('cc-mute',muted?'1':'0')}catch(e){}});
+function sparks(x,y){
+ var n=Q==='low'?0:Q==='ultra'?22:8;
+ for(var i=0;i<n;i++){(function(){
+  var s=document.createElement('div');
+  s.style.cssText='position:absolute;left:'+x+'px;top:'+y+'px;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:6;background:'+(Math.random()<.5?'#ffd54a':'#ff5a5f');
+  stage.appendChild(s);
+  var a=Math.random()*6.283,d=40+Math.random()*(Q==='ultra'?110:60);
+  var an=s.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:'translate(calc(-50% + '+Math.cos(a)*d+'px),calc(-50% + '+Math.sin(a)*d+'px)) scale(.2)',opacity:0}],{duration:450+Math.random()*250,easing:'ease-out'});
+  an.onfinish=function(){s.remove()};
+ })()}
+ if(Q==='ultra'){document.querySelector('.wrap').animate([{transform:'translate(0,0)'},{transform:'translate(-3px,2px)'},{transform:'translate(3px,-2px)'},{transform:'translate(0,0)'}],{duration:150})}
+}
+function cheekHit(x,y){var W=stage.clientWidth,H=stage.clientHeight;return ['bl','br'].some(function(id){var el=$(id),cx=parseFloat(el.style.left)/100*W,cy=parseFloat(el.style.top)/100*H;return Math.hypot(x-cx,y-cy)<W*.17})}
+function applySave(sv){
+ if(!sv||typeof sv!=='object')return false;
+ S={claps:+sv.claps||0,all:+sv.all||0,own:sv.own||{},up:sv.up||{},won:!!sv.won,ach:sv.ach||{},clicks:+sv.clicks||0,t:+sv.t||0,stars:+sv.stars||0,base:+sv.base||0,hits:+sv.hits||0,golds:+sv.golds||0,bestc:+sv.bestc||1,play:+sv.play||0,spent:+sv.spent||0,res:sv.res||{},codes:sv.codes||{},boost:+sv.boost||0};
+ buildShop();crowdKey='';refresh();save();return true;
+}
+function setQ(q){
+ Q=q;document.body.className='q-'+q;try{localStorage.setItem('cc-q',q)}catch(e){}
+ var bs=$('mq').querySelectorAll('button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].dataset.q===q);
+ $('qinfo').textContent={low:'No sparks, rings, squish or falling claps. Best for older phones.',medium:'Sparks, impact rings, squish and falling claps.',ultra:'Everything in Medium, plus more sparks, a bigger squish, screen shake, glow and denser falling claps.'}[q];
+}
+$('mq').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setQ(b.dataset.q)});
+$('menubtn').addEventListener('click',function(){renderAch();renderStats();$('menu').classList.add('on')});
+$('mclose').addEventListener('click',function(){$('menu').classList.remove('on')});
+$('msave').addEventListener('click',function(){
+ save();try{localStorage.setItem('cc-slot',JSON.stringify(S))}catch(e){}
+ try{var blob=new Blob([JSON.stringify({game:'clap-sebastians-cheeks-clicker',v:2,saved:new Date().toISOString(),data:S},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='save.clap';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);toast('Saved to save.clap')}catch(e){toast('Saved in the browser. The file could not be made here')}
+});
+$('mload').addEventListener('click',function(){$('mfile').click()});
+$('mfile').addEventListener('change',function(ev){var f=ev.target.files&&ev.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(applySave(o.data||o))toast('Loaded '+f.name);else toast('That file does not work')}catch(e){toast('That file does not work')}};r.readAsText(f);ev.target.value=''});
+$('mslot').addEventListener('click',function(){try{var j=localStorage.getItem('cc-slot');if(j&&applySave(JSON.parse(j)))toast('Progress loaded');else toast('No saved progress yet')}catch(e){toast('Could not load')}});
+$('mexp').addEventListener('click',function(){var c=btoa(unescape(encodeURIComponent(JSON.stringify(S)))),t=$('mtext');t.value=c;t.focus();t.select();try{navigator.clipboard.writeText(c)}catch(e){}toast('Save code ready to copy')});
+$('mimp').addEventListener('click',function(){try{var o=JSON.parse(decodeURIComponent(escape(atob($('mtext').value.trim()))));if(applySave(o))toast('Progress imported');else toast('That code does not work')}catch(e){toast('That code does not work')}});
+setQ(Q);
+var DEF='Clap Sebastian’s Cheeks Clicker';
+try{gameName=localStorage.getItem('cc-name')||DEF}catch(e){}
+$('gname').textContent=gameName;$('mname').value=gameName===DEF?'':gameName;document.title=gameName;
+$('mname').addEventListener('input',function(){gameName=$('mname').value.trim()||DEF;$('gname').textContent=gameName;document.title=gameName;try{localStorage.setItem('cc-name',gameName)}catch(e){}});
+function mmss(ms){var t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+('0'+t%60).slice(-2)}
+function fmtT(t){t=Math.floor(t);return Math.floor(t/3600)+'h '+Math.floor(t%3600/60)+'m'}
+function renderStats(){$('mstats').innerHTML='Total claps: '+fmt(S.all)+'<br>Clicks: '+(S.clicks||0).toLocaleString('en-US')+'<br>Cheek hits: '+(S.hits||0).toLocaleString('en-US')+'<br>Golden stars caught: '+(S.golds||0)+'<br>Best combo: x'+(S.bestc||1)+'<br>Stars: '+(S.stars||0)+'<br>Time played: '+fmtT(S.play||0)}
+function own(){var n=0;B.forEach(function(b){n+=S.own[b.id]||0});return n}
+var AC=[
+ {e:'👋',t:'First clap',f:function(){return S.all>=1}},
+ {e:'🔥',t:'Combo x5',f:function(){return cmNow()>=5}},
+ {e:'🎯',t:'First cheek hit',f:function(){return S.hits>0}},
+ {e:'🤝',t:'Own a helper',f:function(){return own()>=1}},
+ {e:'👥',t:'Own 25 helpers',f:function(){return own()>=25}},
+ {e:'🌟',t:'Catch a golden star',f:function(){return S.golds>0}},
+ {e:'💯',t:'100 claps',f:function(){return S.all>=100}},
+ {e:'🎉',t:'10,000 claps',f:function(){return S.all>=10000}},
+ {e:'🏆',t:'1,000,000 claps',f:function(){return S.all>=1000000}},
+ {e:'⭐',t:'Earn a star',f:function(){return S.stars>0}},
+ {e:'💥',t:'1,000,000,000 claps',f:function(){return S.all>=1e9}},
+ {e:'🏭',t:'Own a Clap factory',f:function(){return (S.own.factory||0)>0}},
+ {e:'⏳',t:'Own a Time machine',f:function(){return (S.own.time||0)>0}},
+ {e:'💪',t:'50 of one helper',f:function(){return B.some(function(b){return (S.own[b.id]||0)>=50})}},
+ {e:'⚡',t:'Reach 100 claps per second',f:function(){return cps()>=100}},
+ {e:'🛡️',t:'Buy 5 upgrades',f:function(){return Object.keys(S.up).length>=5}},
+ {e:'🔬',t:'Buy a research level',f:function(){return Object.keys(S.res||{}).length>0}}
+];
+function renderAch(){var n=0,h=AC.map(function(a,i){var g=S.ach['a'+i];if(g)n++;return '<span class="'+(g?'got':'')+'" title="'+a.t+'">'+a.e+'</span>'}).join('');$('ach').innerHTML=h;$('achinfo').textContent=n+' of '+AC.length+' achievements'}
+$('ach').addEventListener('click',function(e){var s=e.target.closest('span');if(s)toast(s.title)});
+var NEWS=[
+ [0,'Sebastian says he is ready.'],
+ [0,'Sebastian says his cheeks were fine this morning.'],
+ [100,'Sebastian’s cheeks have turned a little pink.'],
+ [500,'A witness says the clapping can be heard from the next room.'],
+ [2000,'Sebastian asks if this can be done without the sound.'],
+ [10000,'Gym bros are reportedly standing in line to clap.'],
+ [100000,'Sebastian’s cheeks reach a new shade of red.'],
+ [1000000,'Sebastian declines to comment.'],
+ [10000000,'The stadium crowd is still clapping.'],
+ [100,'A friend asks if they can join in.'],
+ [1000000000,'Scientists can hear the clapping from orbit.']
+];
+function nextNews(){var ok=NEWS.filter(function(n){return S.all>=n[0]}),t=ok[Math.floor(Math.random()*ok.length)][1],e=$('news');e.style.opacity=0;setTimeout(function(){e.textContent='News: '+t;e.style.opacity=1},400)}
+setInterval(nextNews,8000);nextNews();
+var TH='auto';try{TH=localStorage.getItem('cc-theme')||'auto'}catch(e){}
+function setTheme(t){TH=t;var r=document.documentElement;if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);$('theme').textContent='Theme: '+t;try{localStorage.setItem('cc-theme',t)}catch(e){}}
+$('theme').addEventListener('click',function(){setTheme(TH==='auto'?'dark':TH==='dark'?'light':'auto')});
+setTheme(TH);
+function applySet(){
+ $('mvol').value=ST.vol;
+ $('mvoice').textContent='Voice lines: '+(ST.voice?'on':'off');
+ $('mvib').textContent='Vibration: '+(ST.vib?'on':'off');
+ $('mrain').textContent='Falling 👏: '+(ST.rain?'on':'off');
+ $('mnews').textContent='News ticker: '+(ST.news?'on':'off');
+ $('mnum').textContent='Numbers: '+ST.num;
+ $('news').style.display=ST.news?'flex':'none';
+}
+$('mvol').addEventListener('input',function(){ST.vol=+$('mvol').value;saveSet()});
+$('mvoice').addEventListener('click',function(){ST.voice=ST.voice?0:1;saveSet();applySet()});
+[['mvib','vib'],['mrain','rain'],['mnews','news']].forEach(function(p){$(p[0]).addEventListener('click',function(){ST[p[1]]=ST[p[1]]?0:1;saveSet();applySet()})});
+$('mnum').addEventListener('click',function(){ST.num=ST.num==='short'?'full':'short';saveSet();applySet();buildShop();refresh()});
+$('mfull').addEventListener('click',function(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(e){toast('Fullscreen is not available here')}});
+$('mrs').addEventListener('click',function(){ST={vol:100,vib:1,rain:1,news:1,num:'short',voice:0};saveSet();applySet();setQ('medium');setTheme('auto');muted=false;$('mute').textContent='Sound: on';try{localStorage.setItem('cc-mute','0')}catch(e){}buildShop();refresh();toast('Settings reset')});
+applySet();
+var CODES={
+ '100KCLAPS':{t:'+100,000 claps',f:function(){S.claps+=1e5;S.all+=1e5}},
+ '1MCLAPS':{t:'+1,000,000 claps',f:function(){S.claps+=1e6;S.all+=1e6}},
+ '2XBOOST':{t:'2x claps for 5 minutes',f:function(){S.boost=Date.now()+300000}}
+};
+function redeem(){
+ var c=$('mcode').value.toUpperCase().replace(/\s+/g,'');
+ if(!c)return;
+ if(!CODES.hasOwnProperty(c)){toast('That code does not exist');return}
+ S.codes=S.codes||{};
+ if(S.codes[c]){toast('You already used that code');return}
+ S.codes[c]=1;CODES[c].f();save();$('mcode').value='';refresh();toast('Code accepted: '+CODES[c].t);
+}
+$('mgo').addEventListener('click',redeem);
+$('mcode').addEventListener('keydown',function(e){if(e.key==='Enter')redeem()});
+var armed=false;
+$('wipe').addEventListener('click',function(){$('sure').classList.add('on')});
+$('sno').addEventListener('click',function(){$('sure').classList.remove('on')});
+$('syes').addEventListener('click',function(){
+ S={claps:0,all:0,own:{},up:{},won:false,ach:{},clicks:0,t:0,stars:0,base:0,hits:0,golds:0,bestc:1,play:0,spent:0,res:{},codes:{},boost:0};
+ frenzyUntil=0;streak=0;heat=0;crowdKey='';
+ save();$('sure').classList.remove('on');$('menu').classList.remove('on');buildShop();refresh();toast('Progress reset to zero');
+});
+buildShop();refresh();renderAch();renderStats();
+if(S.t){var away=Math.min(8*3600,(Date.now()-S.t)/1000),ag=Math.floor(cps()*away*.5);if(away>60&&ag>0){S.claps+=ag;S.all+=ag;toast('While you were away: +'+fmt(ag)+' claps')}}
+function spawnGold(){
+ var g=document.createElement('div');g.className='gold';g.textContent='🌟';
+ g.style.left=(8+Math.random()*80)+'vw';g.style.top=(14+Math.random()*66)+'vh';
+ document.body.appendChild(g);
+ var gone=setTimeout(function(){g.remove()},9000);
+ g.addEventListener('pointerdown',function(e){
+  e.preventDefault();clearTimeout(gone);g.remove();S.golds=(S.golds||0)+1;
+  var rr=Math.random();
+  if(rr<.4){frenzyUntil=Date.now()+15000;banner('Frenzy: 7x claps for 15 seconds')}
+  else if(rr<.75){var b=Math.max(50,Math.floor(cps()*60));S.claps+=b;S.all+=b;banner('Lucky: '+fmt(b)+' claps')}
+  else{cfUntil=Date.now()+10000;banner('Click frenzy: clicks give 20x for 10 seconds')}
+  refresh();
+ });
+}
+function nextGold(){setTimeout(function(){spawnGold();nextGold()},(45000+Math.random()*75000)/(1+.1*lv('gold')))}
+setTimeout(spawnGold,15000);nextGold();
+window.addEventListener('beforeunload',save);
+
+/* Startup: browser loader → splash → game */
+(function(){
+ var ld=$('loader'),sp=$('splash'),wr=document.querySelector('.wrap');
+
+ // floating clap emojis on splash
+ for(var i=0;i<8;i++){
+  var c=document.createElement('div');c.className='sclaps';c.textContent='👏';
+  c.style.left=(5+Math.random()*90)+'vw';c.style.bottom=(-10-Math.random()*20)+'vh';
+  c.style.animationDuration=(2.5+Math.random()*3)+'s';c.style.animationDelay=(Math.random()*2)+'s';
+  c.style.fontSize=(1.2+Math.random()*1.8)+'rem';
+  sp.appendChild(c);
+ }
+
+ function showSplash(){
+  ld.classList.add('gone');
+  setTimeout(function(){
+    ld.style.display='none';
+    sp.style.display='flex';
+  },550);
+ }
+
+ function startGame(){
+  sp.classList.add('gone');
+  wr.classList.remove('start-hide');
+  setTimeout(function(){sp.style.display='none'},700);
+  try{sound()}catch(e){}
+ }
+
+ // auto-advance after progress bar finishes (~2.3s) or on click
+ setTimeout(showSplash,2300);
+ ld.addEventListener('click',showSplash);
+
+ $('splay').addEventListener('click',startGame);
+ $('ssettings').addEventListener('click',function(){$('menu').classList.add('on')});
+
+ // sync splash title with game name
+ try{var gn=localStorage.getItem('cc-name');if(gn)$('stitle').textContent=gn}catch(e){}
+})();
+})();
+</script>
+</body>
+</html>
